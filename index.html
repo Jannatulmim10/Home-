@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EarnFlow Mini App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://libtl.com/sdk.js" data-zone="12344972" data-sdk="show_12344972" async></script>
+<style>
+*{font-family:'Outfit','Noto Sans Bengali',sans-serif;box-sizing:border-box}
+body{background:#E8EFF6;color:#0F172A;font-size:15.5px;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em}
+h1,h2,h3,.brand-font{font-family:'Outfit','Noto Sans Bengali',sans-serif;letter-spacing:-0.025em}
+.num{font-family:'Outfit','Noto Sans Bengali',sans-serif;font-variant-numeric:tabular-nums}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 6px 22px rgba(15,23,42,.05)}
+
+/* Enhanced Premium Balance Card */
+.balance{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg,#042f2e 0%,#0f766e 45%,#0284c7 100%);
+  border-radius:26px;
+  color:#fff;
+  border:1px solid rgba(255,255,255,0.22);
+  box-shadow:0 16px 36px -8px rgba(13,148,136,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.balance::before{
+  content:"";
+  position:absolute;
+  top:-50%;left:-20%;
+  width:140%;height:140%;
+  background:radial-gradient(circle at 80% 20%,rgba(56,189,248,0.28),transparent 50%),
+             radial-gradient(circle at 10% 80%,rgba(16,185,129,0.25),transparent 50%);
+  pointer-events:none;
+}
+.stat{
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:16px;
+  transition:transform .2s ease;
+}
+.stat:hover{transform:translateY(-1px);background:rgba(255,255,255,.18)}
+
+/* Green Animated Active Dot */
+@keyframes pulseGreen {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.8); }
+  70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+.active-pill{
+  background:rgba(16,185,129,0.22);
+  border:1px solid rgba(74,222,128,0.45);
+  color:#4ade80;
+  backdrop-filter:blur(8px);
+}
+.active-dot{
+  width:8px;height:8px;
+  background:#4ade80;
+  border-radius:50%;
+  display:inline-block;
+  animation:pulseGreen 1.8s infinite;
+}
+
+.logo-box{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;background:#F8FAFC;border:1px solid #E2E8F0;overflow:hidden;padding:6px}
+.logo-box img{max-width:100%;max-height:100%;object-fit:contain}
+input{color:#0F172A}
+
+/* Colorful & Animated Rewarded Ad Card */
+@keyframes adGradientShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes adFloatGlow{
+  0%,100%{transform:translateY(0);box-shadow:0 12px 28px rgba(13,148,136,.26)}
+  50%{transform:translateY(-2px);box-shadow:0 16px 34px rgba(124,58,237,.30)}
+}
+@keyframes adShimmer{
+  0%{transform:translateX(-140%) skewX(-20deg)}
+  60%,100%{transform:translateX(260%) skewX(-20deg)}
+}
+@keyframes adPulseRing{
+  0%,100%{transform:scale(1);opacity:.95}
+  50%{transform:scale(1.08);opacity:1}
+}
+.ad-hero-card{
+  position:relative;
+  overflow:hidden;
+  border-radius:24px;
+  background:linear-gradient(135deg,#0F766E 0%,#0284C7 42%,#7C3AED 78%,#DB2777 100%);
+  background-size:240% 240%;
+  animation:adGradientShift 7s ease infinite,adFloatGlow 3.6s ease-in-out infinite;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.32);
+}
+.ad-hero-card::before{
+  content:"";
+  position:absolute;
+  inset:-40%;
+  background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 85% 80%,rgba(250,204,21,.22),transparent 45%);
+  pointer-events:none;
+}
+.ad-glass-pill{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28)}
+.ad-cta-btn{position:relative;overflow:hidden}
+.ad-cta-btn::after{
+  content:"";
+  position:absolute;
+  top:0;left:0;width:45%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  animation:adShimmer 2.8s ease-in-out infinite;
+  pointer-events:none;
+}
+.ad-icon-pulse{animation:adPulseRing 2s ease-in-out infinite}
+
+.dock-wrap{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:416px;z-index:30}
+.dock{background:rgba(255,255,255,.93);backdrop-filter:blur(16px);border:1px solid rgba(226,232,240,.95);border-radius:24px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;box-shadow:0 12px 30px rgba(15,23,42,.12)}
+.nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:18px;font-size:12px;font-weight:700;color:#64748B;transition:all .22s ease}
+.nav-btn .nav-icon{font-size:19px;line-height:1.15;transition:transform .22s ease}
+.nav-active{background:linear-gradient(135deg,#0D9488,#0E7490);color:#fff!important;box-shadow:0 6px 16px rgba(13,148,136,.28)}
+.nav-active .nav-icon{transform:translateY(-1px) scale(1.06)}
+</style></head>
+<body class="flex justify-center">
+<div class="w-full max-w-[440px] min-h-screen bg-[#F4F7FB] pb-28">
+<header id="mainHeader" class="px-4 py-3.5 flex justify-between items-center sticky top-0 z-20 bg-[#F4F7FB]/90 backdrop-blur-md">
+  <div class="flex gap-3 items-center">
+    <img id="uAvatar" class="w-11 h-11 rounded-full border-2 border-teal-500 object-cover">
+    <div><p class="text-[11px] text-slate-500 font-medium">স্বাগতম,</p><h1 id="uName" class="text-sm font-extrabold">Guest User</h1></div>
+  </div>
+  <div class="flex items-center gap-2">
+    <span id="dbBadge" class="hidden"></span>
+    <span class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-base shadow-sm cursor-pointer">🔔</span>
+  </div>
+</header>
+
+<main class="px-4 space-y-4">
+  <div id="tab-home" class="space-y-4">
+    <section class="balance p-5">
+      <div class="relative flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-base border border-white/20">💰</span>
+          <p class="font-bold text-sm tracking-wide text-white/95">Total Balance</p>
+        </div>
+        <span class="active-pill flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full font-extrabold tracking-wide">
+          <span class="active-dot"></span> Active
+        </span>
+      </div>
+
+      <h2 id="uBal" class="relative text-[42px] leading-tight font-black my-3 num tracking-tight drop-shadow-sm">$0.00</h2>
+
+      <div class="relative grid grid-cols-3 gap-2.5 text-center mt-2">
+        <div class="stat p-2.5">
+          <p class="text-[10px] uppercase tracking-wider font-semibold text-white/80">Today</p>
+          <p id="uToday" class="font-extrabold text-sm num mt-0.5 text-emerald-300">$0.00</p>
+        </div>
+        <div class="stat p-2.5">
+          <p class="text-[10px] uppercase tracking-wider font-semibold text-white/80">Lifetime</p>
+          <p id="uLife" class="font-extrabold text-sm num mt-0.5 text-sky-200">$0.00</p>
+        </div>
+        <div class="stat p-2.5">
+          <p class="text-[10px] uppercase tracking-wider font-semibold text-white/80">Withdraw</p>
+          <p id="uWithd" class="font-extrabold text-sm num mt-0.5 text-amber-200">$0.00</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="goTab('wallet')" class="relative w-full mt-4 py-3.5 bg-white text-teal-900 font-extrabold rounded-2xl text-sm shadow-lg shadow-black/15 hover:bg-slate-50 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>Withdraw Now</span>
+        <span class="text-teal-600 text-base">→</span>
+      </button>
+    </section>
+
+    <div class="card overflow-hidden">
+      <div class="relative w-full aspect-video bg-black">
+        <video id="mp4Video" class="w-full h-full object-cover" controls playsinline></video>
+        <div id="overlay" onclick="playVideo()" class="absolute inset-0 flex items-center justify-center bg-black/75 cursor-pointer">
+          <img id="videoThumb" class="absolute inset-0 w-full h-full object-cover opacity-80">
+          <div class="relative text-center text-white">
+            <div class="w-14 h-14 bg-teal-400 rounded-full flex items-center justify-center text-2xl text-slate-950 mx-auto shadow-lg">▶</div>
+            <p class="font-bold mt-2 text-sm">Watch Tutorial</p><p class="text-[11px] text-slate-200">কাজ ও অ্যাড দেখার নিয়ম</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-3.5 flex justify-between items-center"><h3 class="text-sm font-bold">Tutorial Video</h3><span class="text-[10px] bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full font-bold">HD</span></div>
+    </div>
+
+    <div class="card p-4">
+      <div class="flex justify-between items-center">
+        <div><h3 class="font-bold text-sm">📈 7-Day Earnings Trend</h3><p class="text-[11px] text-slate-500">দৈনিক আয়ের গ্রাফ</p></div>
+        <p id="sevenTotal" class="text-teal-600 font-extrabold text-sm num">$0.00</p>
+      </div>
+      <div class="h-48 mt-2"><canvas id="earnChart"></canvas></div>
+    </div>
+
+    <div class="card p-4">
+      <div class="flex justify-between items-center"><h3 class="font-bold text-sm">💼 Job Menu</h3><span id="activeJobs" class="text-[10px] bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full font-bold">0 Active</span></div>
+      <div id="homeJobs" class="space-y-3 mt-3"></div>
+      <button type="button" onclick="goTab('jobs')" class="w-full mt-3 py-3 bg-slate-100 hover:bg-slate-200/70 rounded-xl text-sm font-bold transition">View All Jobs & Ads →</button>
+    </div>
+  </div>
+
+  <div id="tab-jobs" class="hidden space-y-4">
+    <section class="balance px-5 py-4 shadow-md shadow-teal-600/20 flex items-center justify-between gap-3">
+      <div class="relative">
+        <p class="font-bold text-xs uppercase tracking-wider opacity-90">💰 Total Balance</p>
+        <h2 id="uBalJobs" class="text-3xl font-extrabold num mt-0.5">$0.00</h2>
+      </div>
+      <span class="relative active-pill flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full font-extrabold shrink-0"><span class="active-dot"></span> Live</span>
+    </section>
+
+    <div class="flex justify-between items-center">
+      <h2 class="font-extrabold text-xl">Jobs & Rewarded Ads</h2>
+      <span id="jobsCountBadge" class="text-xs bg-teal-100 px-3 py-1 rounded-full text-teal-700 font-bold num">0 Tasks</span>
+    </div>
+
+    <div id="adCard" class="ad-hero-card p-5 space-y-4">
+      <div class="relative flex justify-between items-center gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="ad-icon-pulse w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl shrink-0">✨</span>
+          <p id="adTitle" class="text-base font-extrabold truncate">🎁 Sponsored Rewarded Ad</p>
+        </div>
+        <span id="adProviderBadge" class="ad-glass-pill text-[11px] px-3 py-1 rounded-full font-extrabold shrink-0">Rewarded</span>
+      </div>
+      <div class="relative flex items-center justify-between ad-glass-pill rounded-2xl px-4 py-3 text-sm">
+        <span class="font-bold text-white/95">আজকের অ্যাড লিমিট</span>
+        <span id="adQuotaText" class="font-extrabold text-amber-200 num">বাকি: 0/0</span>
+      </div>
+      <button type="button" id="watchRewardAdBtn" onclick="triggerRewardedAd()" class="ad-cta-btn relative w-full py-4 px-5 bg-white text-slate-950 font-extrabold rounded-2xl text-base shadow-xl active:scale-[0.98] transition">
+        🎬 Watch Rewarded Ad
+      </button>
+    </div>
+
+    <div id="jobsList" class="space-y-3"></div>
+  </div>
+
+  <div id="tab-wallet" class="hidden space-y-4">
+    <h2 class="font-extrabold text-lg">Wallet</h2>
+    <section class="balance p-5"><p class="relative font-bold text-sm opacity-90">Total Balance</p><h2 id="uBal2" class="relative text-3xl font-extrabold num mt-1">$0.00</h2></section>
+    <p class="text-xs text-slate-500">সর্বনিম্ন উইথড্র: <span id="minW" class="text-slate-900 font-extrabold num">$0.00</span></p>
+    <div id="unlockNotice" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs text-amber-800"></div>
+    <div class="grid grid-cols-3 gap-3" id="methodsGrid"></div>
+    <form onsubmit="doWithdraw(event)" class="card p-4 space-y-3">
+      <label class="text-xs font-bold">Account (<span id="methodLabel" class="text-teal-600">bKash</span>)</label>
+      <input id="wAcc" placeholder="017XXXXXXXX / Address" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+      <input id="wAmt" type="number" step="0.01" placeholder="Amount যেমন 5.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+      <button id="withdrawBtn" class="w-full py-3 bg-teal-600 text-white font-extrabold rounded-xl text-sm">Withdraw Now</button>
+    </form>
+    <div class="card p-4"><h4 class="text-xs font-bold mb-2">Withdrawal History</h4><div id="wHist" class="text-xs space-y-2"></div></div>
+  </div>
+
+  <div id="tab-profile" class="hidden space-y-4">
+    <div class="flex justify-between items-center"><button type="button" class="text-xl" onclick="goTab('home')">←</button><h2 class="font-extrabold">Profile & Referrals</h2><span class="w-6"></span></div>
+    <div class="text-center">
+      <img id="bigAvatar" class="w-24 h-24 rounded-full border-4 border-teal-500 object-cover mx-auto">
+      <h2 id="bigName" class="font-extrabold text-lg mt-2"></h2>
+      <p id="uHandle2" class="text-teal-600 text-xs font-bold"></p>
+      <p class="text-[11px] text-slate-500 mt-1">ID: <span id="uidTxt"></span> • Joined: <span id="joinDate"></span></p>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs mb-1.5 font-bold">Your Referral Link</p>
+      <div class="flex gap-2">
+        <input id="refLink" readonly class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs">
+        <button type="button" onclick="copyRef()" class="px-4 bg-teal-600 text-white font-bold rounded-xl text-xs">Copy</button>
+      </div>
+      <button type="button" onclick="shareRef()" class="w-full mt-3 py-3 bg-[#229ED9] text-white font-bold rounded-xl text-sm">✈️ Share on Telegram</button>
+    </div>
+    <div class="grid grid-cols-2 gap-3 text-center">
+      <div class="card p-3.5"><p id="referCount" class="font-extrabold text-lg num">0</p><p class="text-[11px] text-slate-500">Referred</p></div>
+      <div class="card p-3.5"><p id="referEarn" class="font-extrabold text-lg num">$0.00</p><p class="text-[11px] text-slate-500">Ref Earnings</p></div>
+    </div>
+  </div>
+</main>
+
+<div class="dock-wrap">
+  <nav class="dock" aria-label="Main Navigation">
+    <button type="button" id="nav-home" onclick="goTab('home')" class="nav-btn nav-active"><span class="nav-icon">🏠</span><span>Home</span></button>
+    <button type="button" id="nav-jobs" onclick="goTab('jobs')" class="nav-btn"><span class="nav-icon">💼</span><span>Jobs</span></button>
+    <button type="button" id="nav-wallet" onclick="goTab('wallet')" class="nav-btn"><span class="nav-icon">👛</span><span>Wallet</span></button>
+    <button type="button" id="nav-profile" onclick="goTab('profile')" class="nav-btn"><span class="nav-icon">👤</span><span>Profile</span></button>
+  </nav>
+</div>
+
+<div id="modalBox" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="card p-5 text-center max-w-xs w-full">
+    <h3 id="mTitle" class="font-extrabold text-sm"></h3>
+    <p id="mMsg" class="text-xs text-slate-600 mt-2 whitespace-pre-line"></p>
+    <div id="mBtns" class="flex gap-2 justify-center mt-4 flex-wrap"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const VALID_TABS=['home','wallet','jobs','profile'];
+const SCROLL_KEY='eh_scroll_positions';
+
+if('scrollRestoration' in history){
+  try{history.scrollRestoration='manual';}catch(e){}
+}
+
+function readScrollMap(){
+  try{return JSON.parse(sessionStorage.getItem(SCROLL_KEY)||localStorage.getItem(SCROLL_KEY)||'{}')||{};}
+  catch(e){return {};}
+}
+function writeScrollMap(map){
+  const raw=JSON.stringify(map);
+  try{sessionStorage.setItem(SCROLL_KEY,raw);}catch(e){}
+  try{localStorage.setItem(SCROLL_KEY,raw);}catch(e){}
+}
+function saveCurrentScroll(tab){
+  const activeTab=VALID_TABS.includes(tab)?tab:getSavedTab();
+  const map=readScrollMap();
+  const y=Math.max(0,Math.round(window.scrollY||window.pageYOffset||0));
+  if(y>0 || map[activeTab]===undefined){
+    map[activeTab]=y;
+    writeScrollMap(map);
+  }
+}
+function restoreTabScroll(tab,delay=0){
+  const targetTab=VALID_TABS.includes(tab)?tab:getSavedTab();
+  const y=Number(readScrollMap()[targetTab]||0);
+  const run=()=>{
+    const prevBehavior=document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior='auto';
+    window.scrollTo(0,y);
+    document.documentElement.style.scrollBehavior=prevBehavior;
+  };
+  requestAnimationFrame(()=>{
+    run();
+    if(delay>0){
+      setTimeout(run,delay);
+      setTimeout(run,delay*2);
+    }
+  });
+}
+
+function getSavedTab(){
+  const h=(location.hash||'').replace('#','');
+  if(VALID_TABS.includes(h)) return h;
+  const s=localStorage.getItem('eh_active_tab');
+  return VALID_TABS.includes(s)?s:'home';
+}
+var navStack=[getSavedTab()];
+function applyTab(t){
+  const tab=VALID_TABS.includes(t)?t:'home';
+  VALID_TABS.forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('hidden',x!==tab);
+    document.getElementById('nav-'+x).classList.toggle('nav-active',x===tab);
+  });
+  document.getElementById('mainHeader').style.display=(tab==='profile')?'none':'flex';
+  localStorage.setItem('eh_active_tab',tab);
+  if((location.hash||'').replace('#','')!==tab){
+    try{history.replaceState(null,'','#'+tab);}catch(e){location.hash=tab;}
+  }
+}
+function goTab(t,opts={}){
+  const current=navStack[navStack.length-1]||getSavedTab();
+  if(opts.preserveScroll!==true) saveCurrentScroll(current);
+  if(navStack[navStack.length-1]!==t) navStack.push(t);
+  applyTab(t);
+  if(opts.preserveScroll===true){
+    restoreTabScroll(t,120);
+  }else{
+    window.scrollTo(0,0);
+    const map=readScrollMap();
+    map[t]=0;
+    writeScrollMap(map);
+  }
+}
+applyTab(navStack[navStack.length-1]);
+restoreTabScroll(navStack[navStack.length-1],120);
+
+let scrollSaveTimer=null;
+window.addEventListener('scroll',()=>{
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer=setTimeout(()=>saveCurrentScroll(getSavedTab()),80);
+},{passive:true});
+window.addEventListener('pagehide',()=>saveCurrentScroll(getSavedTab()));
+window.addEventListener('hashchange',()=>{
+  const nextTab=getSavedTab();
+  applyTab(nextTab);
+  restoreTabScroll(nextTab,120);
+});
+
+function playVideo(){document.getElementById('overlay').style.display='none';document.getElementById('mp4Video').play();}
+function closeModal(){document.getElementById('modalBox').classList.add('hidden');}
+function showModal(title,msg,btns){
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mMsg').textContent=msg;
+  const box=document.getElementById('mBtns'); box.innerHTML='';
+  (btns||[{text:'ঠিক আছে',fn:closeModal}]).forEach(b=>{
+    const btn=document.createElement('button'); btn.type='button'; btn.textContent=b.text;
+    btn.className=b.cls||'px-4 py-2 bg-teal-600 text-white font-bold rounded-xl text-xs';
+    btn.onclick=b.fn; box.appendChild(btn);
+  });
+  document.getElementById('modalBox').classList.remove('hidden');
+}
+function copyRef(){navigator.clipboard?.writeText(document.getElementById('refLink').value).catch(()=>{});showModal('কপি হয়েছে','রেফার লিংক কপি হয়েছে');}
+function shareRef(){const l=document.getElementById('refLink').value;window.open('https://t.me/share/url?url='+encodeURIComponent(l),'_blank');}
+</script>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,doc,getDoc,setDoc,collection,query,where,onSnapshot,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyAURHMhEujBMzXEVLaIyGj1ZtzLKvzqsX8",authDomain:"taskobd.firebaseapp.com",databaseURL:"https://taskobd-default-rtdb.firebaseio.com",projectId:"taskobd",storageBucket:"taskobd.firebasestorage.app",messagingSenderId:"652647586734",appId:"1:652647586734:web:cf3acd543cf4373952063f",measurementId:"G-4NVCSMVNKY"};
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+let db=null;
+try{db=getFirestore(initializeApp(firebaseConfig));}catch(e){}
+
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const todayStr=()=>new Date().toISOString().split('T')[0];
+function parseDayUTC(ds){
+  const [y,m,d]=String(ds||todayStr()).split('-').map(Number);
+  return Date.UTC(y,(m||1)-1,d||1);
+}
+
+let state=JSON.parse(localStorage.getItem('eh_user')||'null')||{
+  settings:{
+    minWithdraw:5,withdrawUnlockDays:7,
+    videoMp4Url:"",videoThumbUrl:"",botUsername:"YourBot",paymentLogos:{},
+    adProvider:"Monetag",zoneId:"12344972",adSdkUrl:"https://libtl.com/sdk.js",adTitle:"🎁 Sponsored Rewarded Ad",
+    adCode:"",rewardedAdReward:0.05,rewardedAdDailyLimit:5
+  },
+  jobs:[
+    {id:'ad_1',type:'ad',title:'Watch Rewarded Ad',url:'',reward:0.05,duration:15,dailyLimit:5},
+    {id:'web_1',type:'web',title:'Visit Website & Stay 30s',url:'https://example.com',reward:0.05,duration:30,dailyLimit:3}
+  ],
+  user:{id:'',name:'Guest User',username:'guest',avatar:'https://ui-avatars.com/api/?name=G&background=0f766e&color=fff',joinDate:todayStr(),balance:0,lifetimeEarning:0,totalWithdraw:0,totalRefer:0,referralEarning:0,referredBy:'',dailyEarningsMap:{},jobDailyMap:{},rewardedAdDailyMap:{}},
+  withdrawals:[]
+};
+state.settings=state.settings||{};
+state.settings.paymentLogos=state.settings.paymentLogos||{};
+state.user.dailyEarningsMap=state.user.dailyEarningsMap||{};
+state.user.jobDailyMap=state.user.jobDailyMap||{};
+state.user.rewardedAdDailyMap=state.user.rewardedAdDailyMap||{};
+
+let selectedMethod='bKash', chartObj=null, checkingJob=false, adBusy=false, sdkLoadPromise=null, preloadedZone='', lastCreditAt=0;
+const payNames=['bKash','Nagad','Rocket','USDT','Bitcoin','Bank'];
+const payFb={bKash:'bKash',Nagad:'নগদ',Rocket:'Rocket',USDT:'₮',Bitcoin:'₿',Bank:'🏦'};
+window.logoFallback=(el,name)=>{el.parentNode.innerHTML=payFb[name]||name;};
+window.selMethod=m=>{selectedMethod=m;render(true);};
+
+function lockInfo(){
+  const d=Number(state.settings.withdrawUnlockDays ?? 7);
+  const passed=Math.floor((parseDayUTC(todayStr())-parseDayUTC(state.user.joinDate))/86400000);
+  return {unlockDays:d,passed,left:d-passed,locked:(d-passed)>0};
+}
+function save(){localStorage.setItem('eh_user',JSON.stringify(state));}
+async function sync(){save();if(db&&state.user.id)await setDoc(doc(db,'users',state.user.id),state.user,{merge:true});}
+function openUrl(url){if(tg?.openLink)tg.openLink(url);else window.open(url,'_blank');}
+
+function mergeServerUser(serverData){
+  if(!serverData || typeof serverData!=='object') return;
+  const local=state.user||{};
+  const recentlyCredited=(Date.now()-lastCreditAt)<8000;
+  const mergedMaps={
+    dailyEarningsMap:Object.assign({},serverData.dailyEarningsMap||{},local.dailyEarningsMap||{}),
+    jobDailyMap:Object.assign({},serverData.jobDailyMap||{},local.jobDailyMap||{}),
+    rewardedAdDailyMap:Object.assign({},serverData.rewardedAdDailyMap||{},local.rewardedAdDailyMap||{})
+  };
+  const serverBal=Number(serverData.balance||0);
+  const localBal=Number(local.balance||0);
+  const safeBal=(recentlyCredited && localBal>serverBal)?localBal:serverBal;
+  state.user=Object.assign({},local,serverData,mergedMaps,{
+    balance:safeBal,
+    lifetimeEarning:Math.max(Number(serverData.lifetimeEarning||0),Number(local.lifetimeEarning||0)),
+    totalWithdraw:Math.max(Number(serverData.totalWithdraw||0),Number(local.totalWithdraw||0))
+  });
+}
+
+async function heartbeat(){
+  try{if(db&&state.user.id)await setDoc(doc(db,'presence',state.user.id),{name:state.user.name,lastSeen:Date.now(),tab:navStack[navStack.length-1]},{merge:true});}catch(e){}
+}
+setInterval(heartbeat,10000);
+
+function getAdQuota(){
+  const t=todayStr();
+  const limit=Math.max(0,Number(state.settings.rewardedAdDailyLimit ?? 5));
+  const used=Number(state.user.rewardedAdDailyMap[t]||0);
+  return {limit,used,left:Math.max(limit-used,0)};
+}
+
+function getJobQuota(job){
+  const t=todayStr();
+  const limit=Math.max(1,Number(job.dailyLimit||1));
+  const used=Number(state.user.jobDailyMap[t+'_'+job.id]||0);
+  return {limit,used,left:Math.max(limit-used,0)};
+}
+
+async function creditReward(reward, taskId, label, isRewardedAd=false){
+  const t=todayStr();
+  const r=Number(Number(reward||0).toFixed(2));
+  lastCreditAt=Date.now();
+  state.user.balance=Number((+state.user.balance+r).toFixed(2));
+  state.user.lifetimeEarning=Number((+state.user.lifetimeEarning+r).toFixed(2));
+  state.user.dailyEarningsMap[t]=Number(((state.user.dailyEarningsMap[t]||0)+r).toFixed(2));
+  if(taskId) state.user.jobDailyMap[t+'_'+taskId]=(state.user.jobDailyMap[t+'_'+taskId]||0)+1;
+  if(isRewardedAd) state.user.rewardedAdDailyMap[t]=(state.user.rewardedAdDailyMap[t]||0)+1;
+  await sync(); render(true);
+  goTab('jobs',{preserveScroll:true});
+  showModal('রিওয়ার্ড যুক্ত হয়েছে!', (label?label+'\n':'')+'+'+money(r),[{text:'ঠিক আছে',fn:()=>{closeModal();goTab('jobs',{preserveScroll:true});}}]);
+}
+
+function canRunWebTask(job){
+  const q=getJobQuota(job);
+  if(q.left<=0){showModal('লিমিট শেষ','এই টাস্কটির আজকের লিমিট ('+q.limit+' বার) শেষ।');return false;}
+  return true;
+}
+
+function injectAdSdkIfNeeded(){
+  const zoneId=String(state.settings.zoneId||'12344972').trim();
+  const sdkUrl=String(state.settings.adSdkUrl||'').trim();
+  const rawSrc=sdkUrl || (zoneId ? 'https://libtl.com/sdk.js' : '');
+  const src=rawSrc.startsWith('//') ? 'https:'+rawSrc : rawSrc;
+  if(!src || !zoneId) return Promise.resolve(false);
+
+  const sdkName='show_'+zoneId;
+  if(typeof window[sdkName]==='function'){
+    if(preloadedZone!==zoneId){
+      preloadedZone=zoneId;
+      try{window[sdkName]({type:'preload',ymid:String(state.user.id||'guest')})?.catch?.(()=>{});}catch(e){}
+    }
+    return Promise.resolve(true);
+  }
+
+  const existing=document.querySelector('script[data-zone="'+zoneId+'"]');
+  if(sdkLoadPromise) return sdkLoadPromise;
+
+  sdkLoadPromise=new Promise(resolve=>{
+    const s=existing || document.createElement('script');
+    if(!existing){
+      s.src=src;
+      s.dataset.zone=zoneId;
+      s.dataset.sdk=sdkName;
+      s.async=true;
+      document.head.appendChild(s);
+    }
+    let checks=0;
+    const poll=setInterval(()=>{
+      checks++;
+      if(typeof window[sdkName]==='function'){
+        clearInterval(poll); sdkLoadPromise=null;
+        if(preloadedZone!==zoneId){
+          preloadedZone=zoneId;
+          try{window[sdkName]({type:'preload',ymid:String(state.user.id||'guest')})?.catch?.(()=>{});}catch(e){}
+        }
+        resolve(true);
+      }else if(checks>=32){
+        clearInterval(poll); sdkLoadPromise=null; resolve(false);
+      }
+    },250);
+    s.addEventListener('error',()=>{clearInterval(poll);sdkLoadPromise=null;resolve(false);},{once:true});
+  });
+  return sdkLoadPromise;
+}
+
+function isExplicitFailure(res){
+  if(!res || typeof res!=='object') return false;
+  if(res.reward_event_type==='non_valued') return true;
+  if(res.status==='error' || res.success===false) return true;
+  return false;
+}
+
+window.triggerRewardedAd=async(job=null)=>{
+  if(adBusy) return;
+  saveCurrentScroll('jobs');
+  const q=getAdQuota();
+  if(q.limit<=0 || q.left<=0){
+    return showModal('অ্যাড লিমিট শেষ','আজকের Rewarded Ad দেখার লিমিট ('+q.limit+'টি) শেষ হয়ে গেছে।');
+  }
+  if(job && !canRunWebTask(job)) return;
+
+  adBusy=true;
+  const btn=$('watchRewardAdBtn');
+  const prevTxt=btn.textContent;
+  btn.disabled=true;
+  btn.textContent='⏳ অ্যাড লোড হচ্ছে...';
+
+  let settled=false;
+  let adWasOpened=false;
+  const startedAt=Date.now();
+  const activeJob=job||{id:'ad_card',type:'ad',title:state.settings.adTitle||'Rewarded Ad',reward:state.settings.rewardedAdReward||0.05,duration:15};
+
+  const finishOnce=async(ok,reasonMsg)=>{
+    if(settled) return;
+    settled=true;
+    adBusy=false;
+    btn.textContent=prevTxt;
+    render(true);
+    if(ok){
+      await creditReward(activeJob.reward, job?.id, activeJob.title, true);
+    }else{
+      showModal('অ্যাড শেষ হয়নি',reasonMsg||'অ্যাডটি সম্পূর্ণ দেখা হয়নি বা এই মুহূর্তে অ্যাড নেই।');
+    }
+  };
+
+  const onBlurOrHide=()=>{
+    if((Date.now()-startedAt)>700) adWasOpened=true;
+  };
+  window.addEventListener('blur',onBlurOrHide,{once:true});
+  document.addEventListener('visibilitychange',onBlurOrHide,{once:true});
+
+  try{
+    const zoneId=String(state.settings.zoneId||'12344972').trim();
+    const sdkReady=await injectAdSdkIfNeeded();
+    const sdkFn=zoneId ? window['show_'+zoneId] : null;
+
+    if(!sdkReady || typeof sdkFn!=='function'){
+      if(!tg){
+        await finishOnce(true,'');
+        return;
+      }
+      await finishOnce(false,'এই মুহূর্তে অ্যাড লোড হয়নি। একটু পর আবার চেষ্টা করুন।');
+      return;
+    }
+
+    const sdkPromise=Promise.resolve().then(()=>sdkFn({ymid:String(state.user.id||'guest')}));
+    const watchdog=new Promise(resolve=>setTimeout(()=>resolve('__TIMEOUT__'),18000));
+    const res=await Promise.race([sdkPromise,watchdog]);
+
+    if(res==='__TIMEOUT__'){
+      if(adWasOpened){
+        await finishOnce(true,'');
+      }else{
+        await finishOnce(false,'অ্যাড লোড হতে বেশি সময় নিচ্ছে, আবার চেষ্টা করুন।');
+      }
+      return;
+    }
+
+    if(isExplicitFailure(res)){
+      if(!tg && adWasOpened){
+        await finishOnce(true,'');
+      }else{
+        await finishOnce(false,'রিওয়ার্ড ভ্যালিড হয়নি, আবার চেষ্টা করুন।');
+      }
+      return;
+    }
+
+    await finishOnce(true,'');
+  }catch(err){
+    console.warn('SDK closed/failed:',err);
+    if(!tg && adWasOpened){
+      await finishOnce(true,'');
+    }else{
+      await finishOnce(false,'অ্যাডটি সম্পূর্ণ দেখা হয়নি বা এই মুহূর্তে অ্যাড নেই।');
+    }
+  }finally{
+    window.removeEventListener('blur',onBlurOrHide);
+    document.removeEventListener('visibilitychange',onBlurOrHide);
+    adBusy=false;
+    btn.textContent=prevTxt;
+    render(true);
+  }
+};
+
+window.startJob=id=>{
+  const job=state.jobs.find(j=>j.id===id);
+  if(!job) return;
+  saveCurrentScroll('jobs');
+  if(job.type==='ad') return window.triggerRewardedAd(job);
+  if(!canRunWebTask(job)) return;
+  localStorage.setItem('eh_job',JSON.stringify({job,startedAt:Date.now(),visitedBefore:0}));
+  goTab('jobs',{preserveScroll:true});
+  openUrl(job.url);
+};
+
+async function checkJob(){
+  if(checkingJob) return;
+  const raw=localStorage.getItem('eh_job'); if(!raw) return;
+  checkingJob=true;
+  try{
+    const s=JSON.parse(raw);
+    goTab('jobs',{preserveScroll:true});
+    const total=(s.visitedBefore||0)+(Date.now()-s.startedAt)/1000;
+    if(total<s.job.duration){
+      const left=Math.ceil(s.job.duration-total);
+      showModal('⏳ সময় পূর্ণ হয়নি!','আরো '+left+' সেকেন্ড বাকি আছে।',[
+        {text:'বাতিল',fn:()=>{localStorage.removeItem('eh_job');closeModal();goTab('jobs',{preserveScroll:true});}},
+        {text:'বাকি '+left+'s দেখুন',fn:()=>{saveCurrentScroll('jobs');localStorage.setItem('eh_job',JSON.stringify({job:s.job,startedAt:Date.now(),visitedBefore:total}));closeModal();goTab('jobs',{preserveScroll:true});openUrl(s.job.url);}}
+      ]);
+    }else{
+      localStorage.removeItem('eh_job');
+      await creditReward(s.job.reward, s.job.id, s.job.title, false);
+    }
+  }finally{checkingJob=false;}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){
+    saveCurrentScroll(getSavedTab());
+  }else if(document.visibilityState==='visible'){
+    heartbeat();
+    restoreTabScroll(getSavedTab(),120);
+    checkJob();
+  }
+});
+window.addEventListener('pageshow',()=>{
+  restoreTabScroll(getSavedTab(),120);
+  checkJob();
+});
+
+window.doWithdraw=async e=>{
+  e.preventDefault();
+  const lock=lockInfo();
+  if(lock.locked) return showModal('🔒 Withdraw লক','আরো '+lock.left+' দিন পর Withdraw চালু হবে।');
+  const amt=Number(parseFloat($('wAmt').value).toFixed(2));
+  const acc=$('wAcc').value.trim();
+  if(!amt||!acc) return showModal('তথ্য দিন','Account আর Amount দিন।');
+  if(amt<Number(state.settings.minWithdraw||0)) return showModal('সর্বনিম্ন লিমিট','সর্বনিম্ন '+money(state.settings.minWithdraw));
+
+  const wd={id:'WD-'+Date.now(),userId:state.user.id,user:state.user.name,method:selectedMethod,account:acc,amount:amt,status:'Pending',date:todayStr(),createdAt:Date.now()};
+  try{
+    if(db&&state.user.id){
+      const uRef=doc(db,'users',state.user.id);
+      const wRef=doc(db,'withdrawals',wd.id);
+      await runTransaction(db,async tx=>{
+        const snap=await tx.get(uRef);
+        const curBal=Number((snap.exists()?snap.data().balance:state.user.balance)||0);
+        const curWith=Number((snap.exists()?snap.data().totalWithdraw:state.user.totalWithdraw)||0);
+        if(curBal<amt) throw new Error('INSUFFICIENT_BALANCE');
+        tx.set(uRef,{balance:Number((curBal-amt).toFixed(2)),totalWithdraw:Number((curWith+amt).toFixed(2))},{merge:true});
+        tx.set(wRef,wd);
+      });
+    }else{
+      if(amt>state.user.balance) return showModal('ব্যালেন্স কম','পর্যাপ্ত ব্যালেন্স নেই।');
+      state.user.balance=Number((state.user.balance-amt).toFixed(2));
+      state.user.totalWithdraw=Number((+state.user.totalWithdraw+amt).toFixed(2));
+      state.withdrawals.unshift(wd);
+      save();
+    }
+    $('wAcc').value='';$('wAmt').value='';
+    render(true);
+    showModal('সাবমিট হয়েছে','রিকোয়েস্ট পাঠানো হয়েছে।');
+  }catch(err){
+    if(err.message==='INSUFFICIENT_BALANCE') showModal('ব্যালেন্স কম','পর্যাপ্ত ব্যালেন্স নেই।');
+    else showModal('ত্রুটি','উইথড্র সাবমিট করা যায়নি।');
+  }
+};
+
+function loadAdCard(){
+  const s=state.settings||{};
+  const provider=String(s.adProvider||'Monetag').trim();
+  const q=getAdQuota();
+
+  $('adCard').style.display='block';
+  $('adTitle').textContent=s.adTitle||'🎁 Sponsored Rewarded Ad';
+  $('adProviderBadge').textContent=provider || 'Rewarded';
+  $('adQuotaText').textContent='বাকি: '+q.left+'/'+q.limit+' (আজ দেখা: '+q.used+')';
+
+  const btn=$('watchRewardAdBtn');
+  if(q.left<=0){
+    btn.disabled=true;
+    btn.textContent='✅ আজকের অ্যাড লিমিট শেষ';
+    btn.className='w-full py-4 px-5 bg-white/75 text-slate-700 font-extrabold rounded-2xl text-base cursor-not-allowed';
+  }else if(!adBusy){
+    btn.disabled=false;
+    btn.textContent='🎬 Watch Rewarded Ad (+'+money(s.rewardedAdReward||0.05)+')';
+    btn.className='ad-cta-btn relative w-full py-4 px-5 bg-white text-slate-950 font-extrabold rounded-2xl text-base shadow-xl active:scale-[0.98] transition';
+  }
+
+  injectAdSdkIfNeeded();
+}
+
+function jobCard(j){
+  const isAd=j.type==='ad';
+  const q=isAd ? getAdQuota() : getJobQuota(j);
+  const left=q.left, lim=q.limit;
+  return `<div class="flex justify-between items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+    <div class="flex gap-3 items-center min-w-0">
+      <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center text-xl shrink-0">${isAd?'🎬':'🌐'}</div>
+      <div class="min-w-0">
+        <h4 class="text-sm sm:text-[15px] font-extrabold text-slate-900 leading-snug">${esc(j.title)}</h4>
+        <p class="text-xs text-slate-600 mt-0.5">${isAd?'Rewarded Ad':'⏱ '+esc(j.duration)+'s'} • <span class="text-teal-700 font-extrabold">+${money(j.reward)}</span></p>
+        <p class="text-xs font-bold ${left?'text-slate-600':'text-rose-600'} num mt-0.5">${isAd?'অ্যাড লিমিট বাকি':'আজ বাকি'}: ${left}/${lim} বার</p>
+      </div>
+    </div>
+    <button type="button" ${left?'onclick="startJob(\''+esc(j.id)+'\')"':'disabled'} class="px-3.5 py-2.5 ${left?'bg-teal-600 text-white':'bg-slate-300 text-slate-500'} font-extrabold text-xs sm:text-sm rounded-xl shrink-0">${left?(isAd?'Watch Ad':'Visit Site'):'Done'}</button>
+  </div>`;
+}
+
+function render(keepScroll=false){
+  const activeTab=getSavedTab();
+  const prevY=keepScroll?Math.max(0,Math.round(window.scrollY||window.pageYOffset||0)):0;
+
+  const t=todayStr();
+  $('uAvatar').src=state.user.avatar;$('bigAvatar').src=state.user.avatar;
+  $('uName').textContent=state.user.name;$('bigName').textContent=state.user.name;
+  $('uHandle2').textContent='@'+state.user.username;
+  $('uidTxt').textContent=state.user.id;$('joinDate').textContent=state.user.joinDate;
+  $('referCount').textContent=state.user.totalRefer||0;$('referEarn').textContent=money(state.user.referralEarning);
+  const bot=(state.settings.botUsername||'YourBot').replace('@','');
+  $('refLink').value='https://t.me/'+bot+'?start=ref_'+state.user.id;
+  $('uBal').textContent=money(state.user.balance);$('uBalJobs').textContent=money(state.user.balance);$('uBal2').textContent=money(state.user.balance);
+  $('uToday').textContent=money(state.user.dailyEarningsMap[t]||0);
+  $('uLife').textContent=money(state.user.lifetimeEarning);$('uWithd').textContent=money(state.user.totalWithdraw);
+  $('minW').textContent=money(state.settings.minWithdraw);
+  $('jobsCountBadge').textContent=state.jobs.length+' Tasks';
+  $('activeJobs').textContent=state.jobs.length+' Active';
+  $('methodLabel').textContent=selectedMethod;
+  loadAdCard();
+  if(state.settings.videoMp4Url&&$('mp4Video').src!==state.settings.videoMp4Url)$('mp4Video').src=state.settings.videoMp4Url;
+  if(state.settings.videoThumbUrl){$('videoThumb').src=state.settings.videoThumbUrl;$('mp4Video').poster=state.settings.videoThumbUrl;}
+  $('jobsList').innerHTML=state.jobs.map(jobCard).join('');
+  $('homeJobs').innerHTML=state.jobs.slice(0,3).map(jobCard).join('');
+  $('methodsGrid').innerHTML=payNames.map(name=>{
+    const logo=(state.settings.paymentLogos||{})[name];
+    const inner=logo?'<img src="'+esc(logo)+'" onerror="logoFallback(this,\''+name+'\')">':payFb[name];
+    return `<button type="button" onclick="selMethod('${name}')" class="card p-3 flex flex-col items-center gap-2 ${name===selectedMethod?'border-2 !border-teal-500':''}"><div class="logo-box">${inner}</div><span class="text-xs font-bold">${name}</span></button>`;
+  }).join('');
+  $('wHist').innerHTML=state.withdrawals.filter(w=>w.userId===state.user.id).map(w=>`<div class="flex justify-between bg-slate-50 border border-slate-200 p-2 rounded-xl"><span>${esc(w.method)} ${money(w.amount)}</span><span class="font-bold">${esc(w.status)}</span></div>`).join('')||'No history';
+
+  const vals=[],labels=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toISOString().split('T')[0];vals.push(Number((state.user.dailyEarningsMap[ds]||0).toFixed(2)));labels.push(d.toLocaleDateString('en',{weekday:'short'}));}
+  $('sevenTotal').textContent=money(vals.reduce((a,b)=>a+b,0));
+  const ds={label:'Earning',data:vals,borderColor:'#0D9488',backgroundColor:'rgba(13,148,136,0.14)',fill:true,tension:0.45,borderWidth:3};
+  if(chartObj){chartObj.data.labels=labels;chartObj.data.datasets[0]=ds;chartObj.update();}
+  else chartObj=new Chart($('earnChart'),{type:'line',data:{labels,datasets:[ds]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+
+  if(keepScroll){
+    const map=readScrollMap();
+    const targetY=prevY>0?prevY:Number(map[activeTab]||0);
+    if(targetY>0){
+      requestAnimationFrame(()=>{
+        const prevBehavior=document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior='auto';
+        window.scrollTo(0,targetY);
+        document.documentElement.style.scrollBehavior=prevBehavior;
+      });
+    }
+  }
+}
+
+async function init(){
+  const hasPendingJob=Boolean(localStorage.getItem('eh_job'));
+  const u=tg?.initDataUnsafe?.user;
+  if(u){
+    state.user.id=String(u.id);
+    state.user.name=[u.first_name,u.last_name].filter(Boolean).join(' ')||'Telegram User';
+    state.user.username=u.username||'tg_'+u.id;
+    state.user.avatar=u.photo_url||state.user.avatar;
+  }else{
+    let savedGuestId = localStorage.getItem('eh_guest_id');
+    if(!savedGuestId){
+      const r=Math.floor(100000+Math.random()*900000);
+      savedGuestId='GUEST-'+r;
+      localStorage.setItem('eh_guest_id', savedGuestId);
+    }
+    state.user.id = savedGuestId;
+    state.user.username = savedGuestId.toLowerCase().replace('-','_');
+  }
+  render(true);
+  if(db){
+    const ref=doc(db,'users',state.user.id);
+    const snap=await getDoc(ref);
+    if(!snap.exists()) {
+      await setDoc(ref,Object.assign({},state.user,{joinDateStr:todayStr()}));
+    } else {
+      mergeServerUser(snap.data());
+    }
+    state.user.jobDailyMap=state.user.jobDailyMap||{};
+    state.user.rewardedAdDailyMap=state.user.rewardedAdDailyMap||{};
+    onSnapshot(doc(db,'config','app'),d=>{
+      if(d.exists()){
+        state.settings=Object.assign({},state.settings,d.data().settings||{});
+        if(Array.isArray(d.data().jobs)) state.jobs=d.data().jobs;
+        save(); render(true);
+      }
+    });
+    onSnapshot(query(collection(db,'withdrawals'),where('userId','==',state.user.id)),q=>{
+      state.withdrawals=q.docs.map(x=>x.data()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      save(); render(true);
+    });
+    onSnapshot(ref,d=>{
+      if(d.exists()){
+        mergeServerUser(d.data());
+        save();render(true);
+      }
+    });
+    heartbeat();
+  }
+  save(); render(true);
+  if(hasPendingJob) goTab('jobs',{preserveScroll:true});
+  else restoreTabScroll(getSavedTab(),150);
+  checkJob();
+}
+init();
+</script></body></html>
